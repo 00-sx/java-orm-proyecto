@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Registrarse</title>
+</head>
+<body>
+<section>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card mt-5">
+                    <div class="card-header">
+                        <h3 class="text-center">Crear Cuenta</h3>
+                    </div>
+                    <div class="card-body">
+                        <!-- Mensaje de error -->
+                        <div th:if="${error}" class="alert alert-danger" role="alert">
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                            <span th:text="${error}"></span>
+                        </div>
+
+                        <!-- Formulario de registro -->
+                        <form th:action="@{/register}" method="post" th:object="${registerDTO}">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="name" class="form-label">Nombre Completo *</label>
+                                        <input type="text" class="form-control" id="name" th:field="*{name}" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="email" class="form-label">Correo Electrónico *</label>
+                                        <input type="email" class="form-control" id="email" th:field="*{email}" required>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="password" class="form-label">Contraseña *</label>
+                                        <input type="password" class="form-control" id="password" th:field="*{password}" required>
+                                        <div class="form-text">
+                                            <small>Debe incluir: mayúscula, minúscula, número y símbolo (mín. 8 caracteres)</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="confirmPassword" class="form-label">Confirmar Contraseña *</label>
+                                        <input type="password" class="form-control" id="confirmPassword" th:field="*{confirmPassword}" required>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="document" class="form-label">Documento</label>
+                                        <input type="text" class="form-control" id="document" th:field="*{document}">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="phone" class="form-label">Teléfono</label>
+                                        <input type="text" class="form-control" id="phone" th:field="*{phone}">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="position" class="form-label">Posición/Especialidad</label>
+                                        <input type="text" class="form-control" id="position" th:field="*{position}">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="roleId" class="form-label">Tipo de Usuario *</label>
+                                        <select class="form-select" id="roleId" th:field="*{roleId}" required>
+                                            <option value="">Selecciona tu rol</option>
+                                            <option th:each="role : ${roles}" 
+                                                    th:value="${role.id}" 
+                                                    th:text="${role.name == 'ENTRENADOR' ? 'Entrenador' : 'Deportista'}">
+                                            </option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-user-plus me-2"></i>
+                                    Registrarse
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="card-footer text-center">
+                        <p class="mb-0">¿Ya tienes una cuenta? <a th:href="@{/login}" class="text-decoration-none">Inicia sesión aquí</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

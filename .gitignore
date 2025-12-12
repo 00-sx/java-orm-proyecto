@@ -1,0 +1,19 @@
+# Compiled files
+*.class
+*.war
+*.ear
+
+# Maven
+/target/
+
+# Gradle
+/build/
+
+# IntelliJ IDEA
+/.idea/
+/*.iml
+
+# Eclipse
+/.project
+/.classpath
+/.settings/

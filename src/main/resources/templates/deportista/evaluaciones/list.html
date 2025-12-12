@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Mis Evaluaciones</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .sidebar { background: linear-gradient(135deg, #e74c3c, #f39c12); min-height: 100vh; position: fixed; top: 0; left: 0; width: 250px; z-index: 1000; }
+        .sidebar .nav-link { color: rgba(255,255,255,0.8); padding: 12px 20px; border-radius: 8px; margin: 5px 10px; transition: all 0.3s; }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active { background: rgba(255,255,255,0.2); color: white; transform: translateX(5px); }
+        .main-content { margin-left: 250px; padding: 20px; }
+        .card { border: none; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="p-3">
+            <h4 class="text-white mb-4"><i class="fas fa-running me-2"></i>Panel Deportista</h4>
+            <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link" th:href="@{/deportista/dashboard}"><i class="fas fa-tachometer-alt me-2"></i>Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/deportista/perfil}"><i class="fas fa-user me-2"></i>Mi Perfil</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/deportista/entrenamientos}"><i class="fas fa-dumbbell me-2"></i>Entrenamientos</a></li>
+                <li class="nav-item"><a class="nav-link active" th:href="@{/deportista/evaluaciones}"><i class="fas fa-chart-line me-2"></i>Evaluaciones</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/deportista/pagos}"><i class="fas fa-credit-card me-2"></i>Pagos</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/deportista/torneos}"><i class="fas fa-trophy me-2"></i>Torneos</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <div class="container-fluid">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>Mis Evaluaciones</h1>
+                <div class="text-muted">
+                    <i class="fas fa-chart-line me-2"></i>Seguimiento de mi rendimiento
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <div th:if="${evaluations.isEmpty()}">
+                        <div class="text-center py-5">
+                            <i class="fas fa-chart-line fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No tienes evaluaciones registradas</h5>
+                            <p class="text-muted">Las evaluaciones de tu rendimiento aparecerán aquí cuando sean realizadas por tu entrenador</p>
+                        </div>
+                    </div>
+                    
+                    <div th:unless="${evaluations.isEmpty()}">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-dark">
+                                    <tr><th>Fecha</th><th>Tipo</th><th>Puntuación</th><th>Estado</th><th>Evaluador</th><th>Acciones</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="evaluation : ${evaluations}">
+                                        <td th:text="${evaluation.evaluationDate}">2024-01-01</td>
+                                        <td th:text="${evaluation.type}">Tipo</td>
+                                        <td>
+                                            <span th:if="${evaluation.score != null}">
+                                                <span th:text="${evaluation.score}">85</span>/100
+                                                <span th:if="${evaluation.score >= 90}" class="badge bg-success ms-1">Excelente</span>
+                                                <span th:if="${evaluation.score >= 70 && evaluation.score < 90}" class="badge bg-warning ms-1">Bueno</span>
+                                                <span th:if="${evaluation.score < 70}" class="badge bg-danger ms-1">Mejorar</span>
+                                            </span>
+                                            <span th:unless="${evaluation.score != null}" class="text-muted">Sin puntuación</span>
+                                        </td>
+                                        <td>
+                                            <span th:if="${evaluation.status == 'completada'}" class="badge bg-success">Completada</span>
+                                            <span th:if="${evaluation.status == 'pendiente'}" class="badge bg-warning">Pendiente</span>
+                                            <span th:if="${evaluation.status == 'cancelada'}" class="badge bg-danger">Cancelada</span>
+                                        </td>
+                                        <td>
+                                            <span th:if="${evaluation.evaluator != null}" th:text="${evaluation.evaluator.name}">Evaluador</span>
+                                            <span th:unless="${evaluation.evaluator != null}" class="text-muted">Sin evaluador</span>
+                                        </td>
+                                        <td>
+                                            <a th:href="@{/deportista/evaluaciones/{id}(id=${evaluation.id})}" class="btn btn-sm btn-outline-primary" title="Ver detalles">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

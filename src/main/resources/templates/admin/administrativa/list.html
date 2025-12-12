@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestión Administrativa</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .sidebar { background: linear-gradient(135deg, #2c3e50, #3498db); min-height: 100vh; position: fixed; top: 0; left: 0; width: 250px; z-index: 1000; }
+        .sidebar .nav-link { color: rgba(255,255,255,0.8); padding: 12px 20px; border-radius: 8px; margin: 5px 10px; transition: all 0.3s; }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active { background: rgba(255,255,255,0.2); color: white; }
+        .main-content { margin-left: 250px; padding: 20px; }
+        .card { border: none; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="p-3">
+            <h4 class="text-white mb-4"><i class="fas fa-shield-alt me-2"></i>Admin Panel</h4>
+            <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/dashboard}"><i class="fas fa-tachometer-alt me-2"></i>Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/usuarios}"><i class="fas fa-users me-2"></i>Gestión de Usuarios</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/entrenamientos}"><i class="fas fa-dumbbell me-2"></i>Entrenamientos</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/equipos}"><i class="fas fa-users-cog me-2"></i>Categorías y Equipos</a></li>
+                <li class="nav-item"><a class="nav-link" href="#"><i class="fas fa-trophy me-2"></i>Competiciones y Torneos</a></li>
+                <li class="nav-item"><a class="nav-link active" th:href="@{/admin/administrativa}"><i class="fas fa-file-alt me-2"></i>Gestión Administrativa</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/finanzas}"><i class="fas fa-chart-line me-2"></i>Gestión Financiera</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <div class="container-fluid">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>Gestión Administrativa</h1>
+                <div>
+                    <button type="button" class="btn btn-info me-2" data-bs-toggle="collapse" data-bs-target="#filterForm">
+                        <i class="fas fa-filter me-2"></i>Filtros
+                    </button>
+                    <a th:href="@{/admin/administrativa/crear}" class="btn btn-success"><i class="fas fa-plus me-2"></i>Crear Registro</a>
+                </div>
+            </div>
+
+            <!-- Formulario de Filtros -->
+            <div class="collapse mb-4" id="filterForm">
+                <div class="card">
+                    <div class="card-body">
+                        <form th:action="@{/admin/administrativa}" method="get" class="row g-3">
+                            <div class="col-md-3">
+                                <label class="form-label">Descripción</label>
+                                <input type="text" class="form-control" name="description" th:value="${filterDescription}" placeholder="Buscar por descripción">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Tipo</label>
+                                <input type="text" class="form-control" name="type" th:value="${filterType}" placeholder="Tipo de registro">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Estado</label>
+                                <select class="form-select" name="status">
+                                    <option value="">Todos</option>
+                                    <option value="activo" th:selected="${'activo' == filterStatus}">Activo</option>
+                                    <option value="inactivo" th:selected="${'inactivo' == filterStatus}">Inactivo</option>
+                                    <option value="pendiente" th:selected="${'pendiente' == filterStatus}">Pendiente</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Usuario</label>
+                                <input type="text" class="form-control" name="userName" th:value="${filterUserName}" placeholder="Nombre del usuario">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Fecha Desde</label>
+                                <input type="date" class="form-control" name="startDate" th:value="${filterStartDate}">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Fecha Hasta</label>
+                                <input type="date" class="form-control" name="endDate" th:value="${filterEndDate}">
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary me-2">
+                                    <i class="fas fa-search me-2"></i>Filtrar
+                                </button>
+                                <a th:href="@{/admin/administrativa}" class="btn btn-secondary me-2">
+                                    <i class="fas fa-times me-2"></i>Limpiar
+                                </a>
+                                <button type="button" class="btn btn-success" onclick="exportData()">
+                                    <i class="fas fa-file-excel me-2"></i>Exportar Excel
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <div th:if="${records.isEmpty()}">
+                        <div class="text-center py-5">
+                            <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No hay registros administrativos</h5>
+                            <a th:href="@{/admin/administrativa/crear}" class="btn btn-primary"><i class="fas fa-plus me-2"></i>Crear Registro</a>
+                        </div>
+                    </div>
+                    
+                    <div th:unless="${records.isEmpty()}">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-dark">
+                                    <tr><th>ID</th><th>Nombre</th><th>Tipo</th><th>Email</th><th>Teléfono</th><th>Estado</th><th>Monto</th><th>Acciones</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="record : ${records}">
+                                        <td th:text="${record.id}">1</td>
+                                        <td th:text="${record.name}">Nombre</td>
+                                        <td th:text="${record.type}">Tipo</td>
+                                        <td th:text="${record.email}">email@example.com</td>
+                                        <td th:text="${record.phone}">123456789</td>
+                                        <td>
+                                            <span th:if="${record.status == 'activo'}" class="badge bg-success">Activo</span>
+                                            <span th:unless="${record.status == 'activo'}" class="badge bg-secondary" th:text="${record.status}">Estado</span>
+                                        </td>
+                                        <td th:text="${record.amount != null ? '$' + record.amount : '-'}">$0</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary me-1"><i class="fas fa-eye"></i></button>
+                                            <button class="btn btn-sm btn-outline-warning me-1"><i class="fas fa-edit"></i></button>
+                                            <button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function exportData() {
+            const form = document.querySelector('#filterForm form');
+            const formData = new FormData(form);
+            const params = new URLSearchParams(formData);
+            window.location.href = '/admin/administrativa/export?' + params.toString();
+        }
+    </script>
+</body>
+</html>

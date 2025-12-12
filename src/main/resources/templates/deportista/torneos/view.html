@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Detalles del Torneo</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .sidebar { background: linear-gradient(135deg, #e74c3c, #f39c12); min-height: 100vh; position: fixed; top: 0; left: 0; width: 250px; z-index: 1000; }
+        .sidebar .nav-link { color: rgba(255,255,255,0.8); padding: 12px 20px; border-radius: 8px; margin: 5px 10px; transition: all 0.3s; }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active { background: rgba(255,255,255,0.2); color: white; }
+        .main-content { margin-left: 250px; padding: 20px; }
+        .card { border: none; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="p-3">
+            <h4 class="text-white mb-4"><i class="fas fa-running me-2"></i>Panel Deportista</h4>
+            <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link" th:href="@{/deportista/dashboard}"><i class="fas fa-tachometer-alt me-2"></i>Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/deportista/perfil}"><i class="fas fa-user me-2"></i>Mi Perfil</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/deportista/entrenamientos}"><i class="fas fa-dumbbell me-2"></i>Entrenamientos</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/deportista/evaluaciones}"><i class="fas fa-chart-line me-2"></i>Evaluaciones</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/deportista/pagos}"><i class="fas fa-credit-card me-2"></i>Pagos</a></li>
+                <li class="nav-item"><a class="nav-link active" th:href="@{/deportista/torneos}"><i class="fas fa-trophy me-2"></i>Torneos</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <div class="container-fluid">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>Detalles del Torneo</h1>
+                <a th:href="@{/deportista/torneos}" class="btn btn-secondary"><i class="fas fa-arrow-left me-2"></i>Volver</a>
+            </div>
+
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h3 class="mb-0"><i class="fas fa-trophy me-2"></i><span th:text="${tournament.name}">Nombre del Torneo</span></h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5><i class="fas fa-info-circle me-2"></i>Información General</h5>
+                            <table class="table table-borderless">
+                                <tr><td><strong>Nombre:</strong></td><td th:text="${tournament.name}">Nombre</td></tr>
+                                <tr><td><strong>Descripción:</strong></td><td th:text="${tournament.description}">Descripción</td></tr>
+                                <tr><td><strong>Formato:</strong></td><td><span class="badge bg-info" th:text="${tournament.format}">Formato</span></td></tr>
+                                <tr><td><strong>Ubicación:</strong></td><td th:text="${tournament.location}">Ubicación</td></tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h5><i class="fas fa-calendar me-2"></i>Fechas y Límites</h5>
+                            <table class="table table-borderless">
+                                <tr><td><strong>Fecha de Inicio:</strong></td><td th:text="${tournament.startDate}">2024-01-01</td></tr>
+                                <tr><td><strong>Fecha de Fin:</strong></td><td th:text="${tournament.endDate}">2024-01-31</td></tr>
+                                <tr>
+                                    <td><strong>Máximo de Equipos:</strong></td>
+                                    <td>
+                                        <span th:if="${tournament.maxTeams != null}" th:text="${tournament.maxTeams}">16</span>
+                                        <span th:unless="${tournament.maxTeams != null}" class="text-muted">Sin límite</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Categoría:</strong></td>
+                                    <td>
+                                        <span th:if="${tournament.category != null}" class="badge bg-success" th:text="${tournament.category.name}">Categoría</span>
+                                        <span th:unless="${tournament.category != null}" class="text-muted">Todas las categorías</span>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="alert alert-info">
+                                <h6><i class="fas fa-info-circle me-2"></i>Información para Participantes</h6>
+                                <p class="mb-2"><strong>¿Cómo participar?</strong></p>
+                                <ul class="mb-0">
+                                    <li>Consulta con tu entrenador sobre la inscripción al torneo</li>
+                                    <li>Asegúrate de estar en la categoría correcta</li>
+                                    <li>Mantente al día con los entrenamientos</li>
+                                    <li>Revisa las fechas importantes del torneo</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

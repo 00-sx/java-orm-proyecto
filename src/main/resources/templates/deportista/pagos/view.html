@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Detalles del Pago</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .sidebar { background: linear-gradient(135deg, #e74c3c, #f39c12); min-height: 100vh; position: fixed; top: 0; left: 0; width: 250px; z-index: 1000; }
+        .sidebar .nav-link { color: rgba(255,255,255,0.8); padding: 12px 20px; border-radius: 8px; margin: 5px 10px; transition: all 0.3s; }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active { background: rgba(255,255,255,0.2); color: white; }
+        .main-content { margin-left: 250px; padding: 20px; }
+        .card { border: none; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="p-3">
+            <h4 class="text-white mb-4"><i class="fas fa-running me-2"></i>Panel Deportista</h4>
+            <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link" th:href="@{/deportista/dashboard}"><i class="fas fa-tachometer-alt me-2"></i>Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/deportista/perfil}"><i class="fas fa-user me-2"></i>Mi Perfil</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/deportista/entrenamientos}"><i class="fas fa-dumbbell me-2"></i>Entrenamientos</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/deportista/evaluaciones}"><i class="fas fa-chart-line me-2"></i>Evaluaciones</a></li>
+                <li class="nav-item"><a class="nav-link active" th:href="@{/deportista/pagos}"><i class="fas fa-credit-card me-2"></i>Pagos</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/deportista/torneos}"><i class="fas fa-trophy me-2"></i>Torneos</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <div class="container-fluid">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>Detalles del Pago</h1>
+                <a th:href="@{/deportista/pagos}" class="btn btn-secondary"><i class="fas fa-arrow-left me-2"></i>Volver</a>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5><i class="fas fa-info-circle me-2"></i>Información del Pago</h5>
+                            <table class="table table-borderless">
+                                <tr><td><strong>Concepto:</strong></td><td th:text="${payment.concept}">Concepto</td></tr>
+                                <tr><td><strong>Monto:</strong></td><td><h4 class="text-success" th:text="'$' + ${payment.amount}">$100.00</h4></td></tr>
+                                <tr><td><strong>Método de Pago:</strong></td><td th:text="${payment.paymentMethod}">Método</td></tr>
+                                <tr>
+                                    <td><strong>Estado:</strong></td>
+                                    <td>
+                                        <span th:if="${payment.status == 'pagado'}" class="badge bg-success fs-6">Pagado</span>
+                                        <span th:if="${payment.status == 'pendiente'}" class="badge bg-warning fs-6">Pendiente</span>
+                                        <span th:if="${payment.status == 'vencido'}" class="badge bg-danger fs-6">Vencido</span>
+                                        <span th:if="${payment.status == 'cancelado'}" class="badge bg-secondary fs-6">Cancelado</span>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h5><i class="fas fa-calendar me-2"></i>Fechas Importantes</h5>
+                            <table class="table table-borderless">
+                                <tr><td><strong>Fecha de Pago:</strong></td><td th:text="${payment.paymentDate}">2024-01-01</td></tr>
+                                <tr>
+                                    <td><strong>Fecha de Vencimiento:</strong></td>
+                                    <td>
+                                        <span th:if="${payment.dueDate != null}" th:text="${payment.dueDate}">2024-01-15</span>
+                                        <span th:unless="${payment.dueDate != null}" class="text-muted">Sin vencimiento</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Referencia:</strong></td>
+                                    <td>
+                                        <span th:if="${payment.reference != null}" th:text="${payment.reference}">REF123456</span>
+                                        <span th:unless="${payment.reference != null}" class="text-muted">Sin referencia</span>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-12" th:if="${payment.description}">
+                            <h5><i class="fas fa-file-text me-2"></i>Descripción</h5>
+                            <div class="alert alert-info">
+                                <p th:text="${payment.description}" class="mb-0">Descripción del pago</p>
+                            </div>
+                        </div>
+                        <div class="col-12" th:if="${payment.notes}">
+                            <h5><i class="fas fa-sticky-note me-2"></i>Notas</h5>
+                            <div class="alert alert-secondary">
+                                <p th:text="${payment.notes}" class="mb-0">Notas adicionales</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

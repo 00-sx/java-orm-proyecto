@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Usuarios</title>
+</head>
+<body>
+<section class="container mt-4">
+    <h2 class="mb-4 text-center">Gestión de Usuarios</h2>
+
+    <!-- Mensajes flash -->
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <div class="mb-3 text-end">
+        <a th:href="@{/users/new}" class="btn btn-primary">Nuevo Usuario</a>
+    </div>
+
+    <table class="table table-striped table-bordered">
+        <thead class="table-light">
+        <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Email</th>
+            <th>Teléfono</th>
+            <th>Rol</th>
+            <th>Equipo</th>
+            <th>Categoría</th>
+            <th>Acciones</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="user : ${users}">
+            <td th:text="${user.id}"></td>
+            <td th:text="${user.name}"></td>
+            <td th:text="${user.email}"></td>
+            <td th:text="${user.phone}"></td>
+            <td th:text="${user.roleId}"></td>
+            <td th:text="${user.teamId}"></td>
+            <td th:text="${user.categoryId}"></td>
+            <td>
+                <a th:href="@{'/users/' + ${user.id} + '/edit'}" class="btn btn-sm btn-warning">Editar</a>
+                <form th:action="@{'/users/' + ${user.id} + '/delete'}" method="post" style="display:inline;">
+                    <button type="submit" class="btn btn-sm btn-danger"
+                            onclick="return confirm('¿Seguro que deseas eliminar este usuario?');">
+                        Eliminar
+                    </button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</section>
+</body>
+</html>

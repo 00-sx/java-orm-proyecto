@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Ver Entrenamiento</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .sidebar { background: linear-gradient(135deg, #28a745, #20c997); min-height: 100vh; position: fixed; top: 0; left: 0; width: 250px; z-index: 1000; }
+        .sidebar .nav-link { color: rgba(255,255,255,0.8); padding: 12px 20px; border-radius: 8px; margin: 5px 10px; transition: all 0.3s; }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active { background: rgba(255,255,255,0.2); color: white; }
+        .main-content { margin-left: 250px; padding: 20px; }
+        .card { border: none; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="p-3">
+            <h4 class="text-white mb-4"><i class="fas fa-dumbbell me-2"></i>Panel Entrenador</h4>
+            <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link" th:href="@{/entrenador/dashboard}"><i class="fas fa-tachometer-alt me-2"></i>Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link active" th:href="@{/entrenador/entrenamientos}"><i class="fas fa-dumbbell me-2"></i>Entrenamientos</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/entrenador/equipos}"><i class="fas fa-users-cog me-2"></i>Equipos</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/entrenador/jugadores}"><i class="fas fa-users me-2"></i>Jugadores</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <div class="container-fluid">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>Detalles del Entrenamiento</h1>
+                <div>
+                    <a th:href="@{/entrenador/entrenamientos/{id}/editar(id=${training.id})}" class="btn btn-warning me-2"><i class="fas fa-edit me-2"></i>Editar</a>
+                    <a th:href="@{/entrenador/entrenamientos}" class="btn btn-secondary"><i class="fas fa-arrow-left me-2"></i>Volver</a>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>Información General</h5>
+                            <table class="table table-borderless">
+                                <tr><td><strong>ID:</strong></td><td th:text="${training.id}">1</td></tr>
+                                <tr><td><strong>Título:</strong></td><td th:text="${training.title}">Título</td></tr>
+                                <tr><td><strong>Descripción:</strong></td><td th:text="${training.description}">Descripción</td></tr>
+                                <tr><td><strong>Ubicación:</strong></td><td th:text="${training.location}">Ubicación</td></tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Programación</h5>
+                            <table class="table table-borderless">
+                                <tr><td><strong>Fecha:</strong></td><td th:text="${training.date}">2024-01-01</td></tr>
+                                <tr><td><strong>Hora:</strong></td><td th:text="${training.time}">10:00</td></tr>
+                                <tr><td><strong>Duración:</strong></td><td><span th:text="${training.duration}">60</span> minutos</td></tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Asignaciones</h5>
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><strong>Categoría:</strong></td>
+                                    <td>
+                                        <span th:if="${training.category != null}" th:text="${training.category.name}">Categoría</span>
+                                        <span th:unless="${training.category != null}" class="text-muted">Sin categoría</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Equipo:</strong></td>
+                                    <td>
+                                        <span th:if="${training.team != null}" th:text="${training.team.name}">Equipo</span>
+                                        <span th:unless="${training.team != null}" class="text-muted">Sin equipo</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Entrenador:</strong></td>
+                                    <td>
+                                        <span th:if="${training.trainer != null}" th:text="${training.trainer.name}">Entrenador</span>
+                                        <span th:unless="${training.trainer != null}" class="text-muted">Sin entrenador</span>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

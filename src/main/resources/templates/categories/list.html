@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Categorías</title>
+</head>
+<body>
+<section class="container mt-4">
+    <h2 class="mb-4 text-center">Gestión de Categorías</h2>
+
+    <form th:action="@{/categories}" method="get" class="row g-3 mb-3">
+        <div class="col-md-4">
+            <input type="text" name="name" th:value="${criteria.name}" placeholder="Nombre" class="form-control">
+        </div>
+        <div class="col-md-4">
+            <input type="text" name="description" th:value="${criteria.description}" placeholder="Descripción" class="form-control">
+        </div>
+        <div class="col-md-4 d-grid">
+            <button type="submit" class="btn btn-primary">Filtrar</button>
+        </div>
+    </form>
+
+    <div class="mb-3 text-end">
+        <a th:href="@{/categories/new}" class="btn btn-success">Nueva Categoría</a>
+    </div>
+
+    <table class="table table-striped table-bordered">
+        <thead class="table-light">
+        <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Descripción</th>
+            <th>Acciones</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="category : ${categories}">
+            <td th:text="${category.id}"></td>
+            <td th:text="${category.name}"></td>
+            <td th:text="${category.description}"></td>
+            <td>
+                <a th:href="@{'/categories/' + ${category.id} + '/edit'}" class="btn btn-sm btn-warning">Editar</a>
+                <form th:action="@{'/categories/' + ${category.id} + '/delete'}" method="post" style="display:inline;">
+                    <button type="submit" class="btn btn-sm btn-danger"
+                            onclick="return confirm('¿Seguro que deseas eliminar esta categoría?');">Eliminar
+                    </button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${categories == null or #lists.isEmpty(categories)}">
+            <td colspan="4" class="text-center">No hay categorías para mostrar</td>
+        </tr>
+        </tbody>
+    </table>
+</section>
+</body>
+</html>

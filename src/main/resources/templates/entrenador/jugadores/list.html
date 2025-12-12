@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestión de Jugadores</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .sidebar { background: linear-gradient(135deg, #28a745, #20c997); min-height: 100vh; position: fixed; top: 0; left: 0; width: 250px; z-index: 1000; }
+        .sidebar .nav-link { color: rgba(255,255,255,0.8); padding: 12px 20px; border-radius: 8px; margin: 5px 10px; transition: all 0.3s; }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active { background: rgba(255,255,255,0.2); color: white; transform: translateX(5px); }
+        .main-content { margin-left: 250px; padding: 20px; }
+        .card { border: none; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="p-3">
+            <h4 class="text-white mb-4"><i class="fas fa-dumbbell me-2"></i>Panel Entrenador</h4>
+            <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link" th:href="@{/entrenador/dashboard}"><i class="fas fa-tachometer-alt me-2"></i>Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/entrenador/entrenamientos}"><i class="fas fa-dumbbell me-2"></i>Entrenamientos</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/entrenador/equipos}"><i class="fas fa-users-cog me-2"></i>Equipos</a></li>
+                <li class="nav-item"><a class="nav-link active" th:href="@{/entrenador/jugadores}"><i class="fas fa-users me-2"></i>Jugadores</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <div class="container-fluid">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>Gestión de Jugadores</h1>
+                <div>
+                    <button type="button" class="btn btn-info me-2" data-bs-toggle="collapse" data-bs-target="#filterForm">
+                        <i class="fas fa-filter me-2"></i>Filtros
+                    </button>
+                    <a th:href="@{/entrenador/jugadores/crear}" class="btn btn-success"><i class="fas fa-plus me-2"></i>Registrar Jugador</a>
+                </div>
+            </div>
+
+            <!-- Formulario de Filtros -->
+            <div class="collapse mb-4" id="filterForm">
+                <div class="card">
+                    <div class="card-body">
+                        <form th:action="@{/entrenador/jugadores}" method="get" class="row g-3">
+                            <div class="col-md-3">
+                                <label class="form-label">Nombre</label>
+                                <input type="text" class="form-control" name="name" th:value="${filterName}" placeholder="Buscar por nombre">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" name="email" th:value="${filterEmail}" placeholder="Buscar por email">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Equipo</label>
+                                <input type="text" class="form-control" name="teamName" th:value="${filterTeamName}" placeholder="Nombre del equipo">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Estado</label>
+                                <select class="form-select" name="playerStatus">
+                                    <option value="">Todos</option>
+                                    <option value="activo" th:selected="${'activo' == filterPlayerStatus}">Activo</option>
+                                    <option value="inactivo" th:selected="${'inactivo' == filterPlayerStatus}">Inactivo</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary me-2">
+                                    <i class="fas fa-search me-2"></i>Filtrar
+                                </button>
+                                <a th:href="@{/entrenador/jugadores}" class="btn btn-secondary me-2">
+                                    <i class="fas fa-times me-2"></i>Limpiar
+                                </a>
+                                <button type="button" class="btn btn-success" onclick="exportData()">
+                                    <i class="fas fa-file-excel me-2"></i>Exportar Excel
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <div th:if="${players.isEmpty()}">
+                        <div class="text-center py-5">
+                            <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No hay jugadores registrados</h5>
+                            <a th:href="@{/entrenador/jugadores/crear}" class="btn btn-primary"><i class="fas fa-plus me-2"></i>Registrar Jugador</a>
+                        </div>
+                    </div>
+                    
+                    <div th:unless="${players.isEmpty()}">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-dark">
+                                    <tr><th>ID</th><th>Nombre</th><th>Email</th><th>Posición</th><th>Equipo</th><th>Estado</th><th>Acciones</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="player : ${players}">
+                                        <td th:text="${player.id}">1</td>
+                                        <td th:text="${player.name}">Nombre</td>
+                                        <td th:text="${player.email}">email@example.com</td>
+                                        <td th:text="${player.position}">Posición</td>
+                                        <td>
+                                            <span th:if="${player.team != null}" th:text="${player.team.name}">Equipo</span>
+                                            <span th:unless="${player.team != null}" class="text-muted">Sin equipo</span>
+                                        </td>
+                                        <td>
+                                            <span th:if="${player.playerStatus == 'activo'}" class="badge bg-success">Activo</span>
+                                            <span th:unless="${player.playerStatus == 'activo'}" class="badge bg-secondary" th:text="${player.playerStatus}">Estado</span>
+                                        </td>
+                                        <td>
+                                            <a th:href="@{/entrenador/jugadores/{id}(id=${player.id})}" class="btn btn-sm btn-outline-primary me-1" title="Ver">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a th:href="@{/entrenador/jugadores/{id}/editar(id=${player.id})}" class="btn btn-sm btn-outline-warning me-1" title="Editar">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <form th:action="@{/entrenador/jugadores/{id}/eliminar(id=${player.id})}" method="post" style="display: inline;" onsubmit="return confirm('¿Estás seguro de eliminar este jugador?');">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Eliminar">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function exportData() {
+            const form = document.querySelector('#filterForm form');
+            const formData = new FormData(form);
+            const params = new URLSearchParams(formData);
+            window.location.href = '/entrenador/jugadores/export?' + params.toString();
+        }
+    </script>
+</body>
+</html>

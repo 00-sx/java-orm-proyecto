@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Equipos</title>
+</head>
+<body>
+<section class="container mt-4">
+    <h2 class="mb-4 text-center">Gestión de Equipos</h2>
+
+    <!-- Filtros -->
+    <form th:action="@{/teams}" method="get" class="row g-3 mb-3">
+        <div class="col-md-3">
+            <input type="text" name="name" th:value="${name}" placeholder="Nombre" class="form-control">
+        </div>
+        <div class="col-md-2">
+            <input type="number" name="categoryId" th:value="${categoryId}" placeholder="ID Categoría" class="form-control">
+        </div>
+        <div class="col-md-2">
+            <input type="number" name="trainerId" th:value="${trainerId}" placeholder="ID Entrenador" class="form-control">
+        </div>
+        <div class="col-md-2">
+            <select name="status" class="form-select">
+                <option th:value="''" th:text="'Estado'"
+                        th:selected="${status == null}">Estado</option>
+                <option th:value="1" th:selected="${status == 1}">Activo</option>
+                <option th:value="0" th:selected="${status == 0}">Inactivo</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-grid">
+            <button type="submit" class="btn btn-primary">Filtrar</button>
+        </div>
+    </form>
+
+    <div class="mb-3 text-end">
+        <a th:href="@{/teams/new}" class="btn btn-success">Nuevo Equipo</a>
+    </div>
+
+    <!-- Tabla de equipos -->
+    <table class="table table-striped table-bordered">
+        <thead class="table-light">
+        <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Descripción</th>
+            <th>Categoría</th>
+            <th>Entrenador</th>
+            <th>Logo</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="team : ${teams}">
+            <td th:text="${team.id}"></td>
+            <td th:text="${team.name}"></td>
+            <td th:text="${team.description}"></td>
+            <td th:text="${team.categoryId}"></td>
+            <td th:text="${team.trainerId}"></td>
+            <td>
+                <img th:if="${team.logo != null}" th:src="${team.logo}" alt="Logo" style="height:40px;">
+            </td>
+            <td th:text="${team.status}"></td>
+            <td>
+                <a th:href="@{'/teams/' + ${team.id} + '/edit'}" class="btn btn-sm btn-warning">Editar</a>
+                <form th:action="@{'/teams/' + ${team.id} + '/delete'}" method="post" style="display:inline;">
+                    <button type="submit" class="btn btn-sm btn-danger"
+                            onclick="return confirm('¿Seguro que deseas eliminar este equipo?');">Eliminar
+                    </button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${teams == null or #lists.isEmpty(teams)}">
+            <td colspan="8" class="text-center">No hay equipos para mostrar</td>
+        </tr>
+        </tbody>
+    </table>
+</section>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title th:text="${teamDTO.id == null} ? 'Nuevo Equipo' : 'Editar Equipo'"></title>
+</head>
+<body>
+<section class="container mt-4">
+    <h2 class="mb-4 text-center" th:text="${teamDTO.id == null} ? 'Registrar Equipo' : 'Editar Equipo'"></h2>
+
+    <form th:action="${teamDTO.id == null} ? @{/teams} : @{'/teams/' + ${teamDTO.id}}"
+          th:object="${teamDTO}" method="post" class="card p-4 shadow-sm">
+
+        <div class="mb-3">
+            <label class="form-label">Nombre</label>
+            <input type="text" th:field="*{name}" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Descripción</label>
+            <textarea th:field="*{description}" class="form-control"></textarea>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Categoría (ID)</label>
+            <input type="number" th:field="*{categoryId}" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Entrenador (ID)</label>
+            <input type="number" th:field="*{trainerId}" class="form-control">
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Logo (URL)</label>
+            <input type="text" th:field="*{logo}" class="form-control">
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Estado</label>
+            <select th:field="*{status}" class="form-select">
+                <option value="">Seleccione...</option>
+                <option value="1">Activo</option>
+                <option value="0">Inactivo</option>
+            </select>
+        </div>
+
+        <div class="text-center">
+            <button type="submit" class="btn btn-success" th:text="${teamDTO.id == null} ? 'Guardar' : 'Actualizar'"></button>
+            <a th:href="@{/teams}" class="btn btn-secondary">Volver</a>
+        </div>
+    </form>
+</section>
+</body>
+</html>

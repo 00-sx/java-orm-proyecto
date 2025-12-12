@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Usuarios</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .sidebar {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            min-height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 250px;
+            z-index: 1000;
+        }
+        .sidebar .nav-link {
+            color: rgba(255,255,255,0.8);
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin: 5px 10px;
+            transition: all 0.3s;
+        }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            transform: translateX(5px);
+        }
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+        }
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <div class="p-3">
+            <h4 class="text-white mb-4">
+                <i class="fas fa-shield-alt me-2"></i>
+                Admin Panel
+            </h4>
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/admin/dashboard}">
+                        <i class="fas fa-tachometer-alt me-2"></i>
+                        Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" th:href="@{/admin/usuarios}">
+                        <i class="fas fa-users me-2"></i>
+                        Gestión de Usuarios
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/admin/entrenamientos}">
+                        <i class="fas fa-dumbbell me-2"></i>
+                        Entrenamientos
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/admin/equipos}">
+                        <i class="fas fa-users-cog me-2"></i>
+                        Categorías y Equipos
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#">
+                        <i class="fas fa-trophy me-2"></i>
+                        Competiciones y Torneos
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/admin/administrativa}">
+                        <i class="fas fa-file-alt me-2"></i>
+                        Gestión Administrativa
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/admin/finanzas}">
+                        <i class="fas fa-chart-line me-2"></i>
+                        Gestión Financiera
+                    </a>
+                </li>
+            </ul>
+            <div class="mt-auto p-3">
+                <form th:action="@{/admin/logout}" method="post" class="d-inline w-100">
+                    <button type="submit" class="btn btn-outline-light btn-sm w-100">
+                        <i class="fas fa-sign-out-alt me-2"></i>
+                        Cerrar Sesión
+                    </button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="container-fluid">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1>Gestión de Usuarios</h1>
+                    <p class="text-muted mb-0">Administra todos los usuarios del sistema</p>
+                </div>
+                <div>
+                    <button type="button" class="btn btn-info me-2" data-bs-toggle="collapse" data-bs-target="#filterForm">
+                        <i class="fas fa-filter me-2"></i>Filtros
+                    </button>
+                    <a th:href="@{/admin/usuarios/crear}" class="btn btn-success">
+                        <i class="fas fa-plus me-2"></i>Crear Usuario
+                    </a>
+                </div>
+            </div>
+
+            <!-- Formulario de Filtros -->
+            <div class="collapse mb-4" id="filterForm">
+                <div class="card">
+                    <div class="card-body">
+                        <form th:action="@{/admin/usuarios}" method="get" class="row g-3">
+                            <div class="col-md-3">
+                                <label class="form-label">Nombre</label>
+                                <input type="text" class="form-control" name="name" th:value="${filterName}" placeholder="Buscar por nombre">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" name="email" th:value="${filterEmail}" placeholder="Buscar por email">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">Rol</label>
+                                <select class="form-select" name="role">
+                                    <option value="">Todos los roles</option>
+                                    <option th:each="role : ${roles}" th:value="${role.name}" th:text="${role.name}" th:selected="${role.name == filterRole}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">Equipo</label>
+                                <input type="text" class="form-control" name="teamName" th:value="${filterTeamName}" placeholder="Nombre del equipo">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">Estado</label>
+                                <select class="form-select" name="playerStatus">
+                                    <option value="">Todos</option>
+                                    <option value="activo" th:selected="${'activo' == filterPlayerStatus}">Activo</option>
+                                    <option value="inactivo" th:selected="${'inactivo' == filterPlayerStatus}">Inactivo</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary me-2">
+                                    <i class="fas fa-search me-2"></i>Filtrar
+                                </button>
+                                <a th:href="@{/admin/usuarios}" class="btn btn-secondary me-2">
+                                    <i class="fas fa-times me-2"></i>Limpiar
+                                </a>
+                                <button type="button" class="btn btn-success" onclick="exportData()">
+                                    <i class="fas fa-file-excel me-2"></i>Exportar Excel
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-3">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="card-title">Total Usuarios</h6>
+                                    <h3 th:text="${users.size()}">0</h3>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-users fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <div th:if="${users.isEmpty()}">
+                        <div class="text-center py-5">
+                            <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No hay usuarios registrados</h5>
+                            <p class="text-muted">Comienza creando tu primer usuario</p>
+                            <a th:href="@{/admin/usuarios/crear}" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>
+                                Crear Usuario
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div th:unless="${users.isEmpty()}">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Nombre</th>
+                                        <th>Email</th>
+                                        <th>Rol</th>
+                                        <th>Equipo</th>
+                                        <th>Estado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="user : ${users}">
+                                        <td th:text="${user.id}">1</td>
+                                        <td th:text="${user.name}">Nombre</td>
+                                        <td th:text="${user.email}">email@example.com</td>
+                                        <td>
+                                            <span th:if="${user.role != null}" class="badge bg-info" th:text="${user.role.name}">Rol</span>
+                                            <span th:unless="${user.role != null}" class="badge bg-secondary">Sin rol</span>
+                                        </td>
+                                        <td>
+                                            <span th:if="${user.team != null}" th:text="${user.team.name}">Equipo</span>
+                                            <span th:unless="${user.team != null}" class="text-muted">Sin equipo</span>
+                                        </td>
+                                        <td>
+                                            <span th:if="${user.playerStatus == 'activo'}" class="badge bg-success">Activo</span>
+                                            <span th:unless="${user.playerStatus == 'activo'}" class="badge bg-secondary" th:text="${user.playerStatus}">Estado</span>
+                                        </td>
+                                        <td>
+                                            <a th:href="@{/admin/usuarios/{id}(id=${user.id})}" class="btn btn-sm btn-outline-primary me-1" title="Ver">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a th:href="@{/admin/usuarios/{id}/editar(id=${user.id})}" class="btn btn-sm btn-outline-warning me-1" title="Editar">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <form th:action="@{/admin/usuarios/{id}/eliminar(id=${user.id})}" method="post" style="display: inline;" onsubmit="return confirm('¿Estás seguro de eliminar este usuario?');">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Eliminar">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function exportData() {
+            const form = document.querySelector('#filterForm form');
+            const formData = new FormData(form);
+            const params = new URLSearchParams(formData);
+            window.location.href = '/admin/usuarios/export?' + params.toString();
+        }
+    </script>
+</body>
+</html>
